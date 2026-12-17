@@ -397,7 +397,7 @@ main.panel-closed #chartwrap{flex:1 1 auto;height:auto;min-height:0}
       <div class="panelhead">
         <span class="paneltitle">財報</span>
         <div class="sp"></div>
-        <span class="ver" id="vermark">美股 Safari版 v9-us-20261217</span>
+        <span class="ver" id="vermark">美股 Safari版 v10-us-20261217</span>
         <button id="collapse" type="button">收合 ▾</button>
       </div>
       <div class="panelbody" id="panelbody"><div class="empty">財報載入中…（特斯拉 TSLA，12-17 06:44 快照）</div></div>
@@ -448,7 +448,7 @@ main.panel-closed #chartwrap{flex:1 1 auto;height:auto;min-height:0}
       </div>
       <div class="bnote"><button type="button" id="colorReset" style="border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:0 14px;font-size:13.5px">回到金色／深藍</button>
       <button type="button" id="fireworkTest" style="border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:0 14px;font-size:13.5px;margin-left:8px">試放煙火</button></div>
-      <div class="bnote">持股或目前標的單日漲幅超過 7% 時，每次打開頁面／大樓放一次煙火、飛機飛過慶祝（掃描輪次不重複放）。</div>
+      <div class="bnote">持股或目前標的單日漲幅超過 7% 時，每掃描一次放一次煙火、飛機飛過慶祝，打開頁面／大樓時也放。</div>
     </section>
   </div>
 </div>
@@ -476,7 +476,7 @@ main.panel-closed #chartwrap{flex:1 1 auto;height:auto;min-height:0}
 <noscript><div style="padding:24px;line-height:1.7">這個看盤頁需要開啟 JavaScript 才能顯示行情，請在 Safari 設定裡開啟後重新整理。</div></noscript>
 <script>
 "use strict";
-var APP_VERSION = "v9-us-20261217";
+var APP_VERSION = "v10-us-20261217";
 window.__kanpanVersion = APP_VERSION;
 /* ---------- 常用美股標的（搜尋建議；也可直接輸入任意美股代號） ---------- */
 var LIST = [
@@ -2174,6 +2174,7 @@ function scanNow(){
   window.__kanpanScan.count++;
   window.__kanpanScan.lastScanAt=Date.now();
   updateScanInfo();
+  celebrateArmed=true; /* 每掃描一次重新武裝：本輪有單日漲超過 7% 就放一次煙火飛機 */
   if(state.quote) evaluateLimitUp(state.code,
     (state.zh?state.zh.split(" ")[0]:state.code),
     num(state.quote.last),num(state.quote.previous_day_closing),num(state.quote.change_pct));
@@ -2198,8 +2199,9 @@ function scanNow(){
 }
 /* ---------- 單日漲超過 7% 慶祝：煙火＋飛機飛過 ----------
    任一持股或目前標的單日漲幅超過 7%（>7%）就放，飛機布條顯示「代號 大漲」；
-   每次打開頁面／大樓只放一次（celebrateArmed 武裝→放完解除），
-   每 15 秒掃描只更新符合名單、不重複放；多檔符合合併放一次。 */
+   每掃描一次放一次：每輪 15 秒掃描重新武裝（celebrateArmed），
+   該輪只要有符合標的就放一次、放完解除；打開頁面／大樓時也武裝放一次；
+   多檔符合合併放一次。 */
 var limitUpActive={}, lastCelebrateAt=0, celebrateTimer=null, celebrateArmed=true;
 function isLimitUp(price,prev,pct){
   if(!isFinite(price)||price<=0) return false;
@@ -2283,7 +2285,7 @@ function openBuilding(){
   $("buildingWrap").classList.add("open");
   $("buildingWrap").scrollTop=0;
   renderBuilding(); updateScanInfo(); fetchHoldingsQuotes();
-  celebrateArmed=true; /* 每次打開大樓重新武裝：有單日漲超過 7% 就放一次 */
+  celebrateArmed=true; /* 打開大樓也武裝：有單日漲超過 7% 就放一次，之後每掃描一次再放一次 */
   if(maybeCelebrate()) celebrateArmed=false;
 }
 function closeBuilding(){
